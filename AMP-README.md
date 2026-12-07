@@ -43,7 +43,7 @@ On AMP 3, the same files can be added only as a template source (above). AMP 2's
 
 ## 2. Create the instance
 
-1. **Create Instance**, pick **Starhaul** as the application (it shows under the "Starhaul" prefix), and create it.
+1. Create a new instance (on AMP 3, a shard) and pick **Starhaul** as the application. On AMP 3 it shows with its picture, "Windows, Linux" and a Community badge. Then create it.
 2. Open the instance's settings, **Starhaul → Updates**:
    - **Download From:** Private (the default) or Public. Tim will say which.
    - **Release Repository:** leave `tweaver83/starhaul-server` unless Tim says otherwise.
@@ -52,6 +52,7 @@ On AMP 3, the same files can be added only as a template source (above). AMP 2's
 3. In **Starhaul → Server**, set the server's name, message of the day and max players.
 4. Press **Update**. AMP downloads the server and writes its settings file. Then press **Start**.
 5. The console should show `Server ready on port 47800.` (or the port AMP gave this instance). AMP marks the server as running when that line appears.
+6. Type `status` into the console: it shows the server's version, which should match the latest release's name.
 
 ## 3. Ports and firewall
 
@@ -60,11 +61,15 @@ On AMP 3, the same files can be added only as a template source (above). AMP 2's
 - **One address.** The template is multi-IP aware: the server listens on the address chosen in AMP (all of them by default), and AMP 3 opens the firewall and shows the connection address for that one. On AMP 3, binding a containerised server to one particular address needs 3.0.4 or later.
 - **Local network access.** AMP 3's setting for a container to reach the local network isn't needed. Players come in through the published port.
 - **Router.** If the box is behind a router, forward the same TCP port to it.
+- **A Hyper-V or other virtual machine.** The router's forward has to reach the VM itself, so the VM needs its own address on your network (in Hyper-V, an External virtual switch). Behind Hyper-V's Default Switch, the VM sits behind the host's own NAT, and a router forward to the host doesn't reach it.
 - **Address for players.** Players need your public address and the port, for example `203.0.113.7:47800` or `starhaul.example.net:47800`. AMP shows it as the instance's connection address. Send that to Tim; it goes into the game as the demo server's address.
+- **Checking it from outside.** With the server running, check the port from outside your network, not from the server's own LAN (a router often won't loop back to itself):
+  - an online TCP port checker, given your public address and the port; or
+  - from a PC on another network, in PowerShell: `Test-NetConnection YOUR.PUBLIC.ADDRESS -Port 47800`. `TcpTestSucceeded : True` means players can reach it.
 
 ## 4. Updates
 
-Tim publishes a new server now and then (a "demo release"). Players' games update themselves through itch.io, and a game must match the server's version. When Tim says a new release is out:
+Tim publishes a new server as a "demo release", at most one a night (his evening, US time). Players' games update themselves through itch.io, and a game must match the server's version. Many releases change how the game and server talk to each other, so after each one the server needs updating before players on the new game can join. **After each nightly release, Update, then Start:**
 
 1. **Stop** the instance.
 2. **Update.** It always downloads the newest release, or the tag in Release Tag.
@@ -72,7 +77,7 @@ Tim publishes a new server now and then (a "demo release"). Players' games updat
 
 Players on the new game who join an old server are told: "This server runs an older Starhaul than yours… Its admin needs to update the server." Players on an old game are told to update their game.
 
-**Automatic updates.** To update without being asked, use AMP's **Schedule** page. Add a daily trigger at a quiet hour that stops the instance, updates it and starts it again. The world is saved on every stop, so nothing is lost. Each update downloads about 30 MB, even when nothing has changed.
+**Automatic updates (recommended).** Use AMP's **Schedule** page so you don't have to watch for releases. Add a daily trigger in your early morning, after Tim's evening, that stops the instance, updates it and starts it again. The world is saved on every stop, so nothing is lost. Each update downloads about 30 MB, even when nothing has changed.
 
 ## 5. The console
 
@@ -114,7 +119,9 @@ On AMP 2, the user list also offers Kick and Ban for players who are online. AMP
 
 ## Troubleshooting
 
+- **Starhaul isn't among the applications.** Fetch the templates again (Settings → Templates → Fetch latest templates). The source should be `https://github.com/tweaver83/starhaul-amp-template.git` alone, without the release repository as a second source.
 - **Update says "couldn't read the Starhaul release".** Check Release Repository. For a private repository, check Download Token: tokens expire, so ask Tim for a new one.
+- **Players are told to update their game, or that the server is older.** The game and server come from different releases. Update the server (section 4); players update through itch.io.
 - **"Is another server already using that port?"** Another program (or another instance) has the port. Change the port on the instance's Network/Ports page.
 - **Players can't connect.** Check the firewall and router forward for the TCP port, and that players use the public address and that port.
 - **The settings page doesn't change the server.** The settings go into `server/server.json`, which the server reads at start, so restart after changing them. If that file was deleted, the next Update writes a fresh one.
@@ -123,11 +130,11 @@ On AMP 2, the user list also offers Kick and Ban for players who are online. AMP
 
 These can only be confirmed in a real AMP 3 panel. Please tell Tim how each went, especially anything that didn't.
 
-1. **Template source.** The public template repository, `https://github.com/tweaver83/starhaul-amp-template.git`, with no token: whether Starhaul then shows among the applications to deploy, with its picture. The server's Download Token setting still needs your read-only token.
-2. **First Update.** On Linux: the download, the unzip and the executable flag (a `chmod` step). Then Start: the console shows `Server ready on port N.` and AMP marks the server as running.
+1. **Template source. Confirmed** on AMP 3.0.4 (Windows Server 2022, no container runtime): from `https://github.com/tweaver83/starhaul-amp-template.git` with no token, Starhaul is among the applications, with its picture, "Windows, Linux" and a Community badge. The source holds only `starhaul.ampspec`: with the AMP 2 `starhaul.kvp` beside it, AMP 3 loaded the template but didn't offer it.
+2. **First Update.** On Windows: the PowerShell download from the private release repository (with the Download Token) and the unzip. On Linux: the download, the unzip and the executable flag (a `chmod` step). Then Start: the console shows `Server ready on port N.` and AMP marks the server as running.
 3. **Both download modes.** Private (with the token) and, if Tim ever uses it, Public: does each fetch the release? Does Public with an empty Release Tag get the latest?
 4. **Settings.** The settings page writes `server/server.json`, and a restart picks up a change (for example, the message of the day).
 5. **Players.** The users list shows a player joining and leaving, and whether it offers Kick and Ban.
 6. **Stop.** Stop says goodbye, saves and exits well within its 120 seconds; the console shows `Server stopped.`
-7. **Container or native.** Which one AMP 3 picked, and that the server runs there. If it fails natively with a missing library, try a container.
+7. **Container or native.** Which one AMP 3 picked, and that the server runs there. On a Windows host with no container runtime it can only be native. If it fails natively on Linux with a missing library, try a container.
 8. **Players can reach it.** The port is published and the firewall opened, the connection address AMP shows is the one players reach, and a game from the same demo release can join.
