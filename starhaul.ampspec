@@ -9,11 +9,17 @@
     "WorkingDir": "server",
     "CommandLineArgs": "{{$PlatformArgs}} --config server.json --port {{$ServerPort}} --bind {{$ApplicationIPBinding}}",
     "CommandLineParameterFormat": "--{0} \"{1}\"",
+    "ApplicationReadyMode": "RegexMatch",
+    "ExitMethod": "String",
     "ExitTimeout": 120,
     "ExitString": "stop",
     "ExitFile": "app_exit.lck"
   },
   "Management": {
+    "HasWriteableConsole": true,
+    "HasReadableConsole": true,
+    "ApplicationIPBinding": "0.0.0.0",
+    "SupportsIPv6": false,
     "MaxUsers": 32,
     "EnvironmentVariables": {
       "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1"
@@ -22,13 +28,17 @@
   "Metadata": {
     "DisplayName": "meta.name",
     "Description": "meta.description",
+    "OS": "Windows, Linux",
     "AarchSupport": "NotSupported",
     "Author": "Starhaul",
     "URL": "https://dracosan.itch.io/starhaul",
     "DisplayImageSource": "url:https://raw.githubusercontent.com/tweaver83/starhaul-amp-template/main/starhaul.png",
     "EndpointURIFormat": "{ip}:{GenericModule.App.Ports.$ServerPort}",
     "SpecificDockerImage": "cubecoders/ampbase:debian",
-    "ConfigVersion": "4",
+    "ContainerPolicy": "Supported",
+    "ConfigReleaseState": "NotSpecified",
+    "ConfigVersion": "3",
+    "ReleaseNotes": "Lists on AMP 3: the template now has every key current AMP templates carry, a url: image instead of none:, the NotSpecified release state, a pre-start stage that keeps the Linux server executable, and a native AMP 3 template (starhaul.ampspec) beside it. It still runs on AMP 2.",
     "MinAMPVersion": "2.6.0.0",
     "AppIsMultiIPAware": true
   },
