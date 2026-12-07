@@ -12,7 +12,7 @@ From Tim you need:
 
 ### AMP 3
 
-AMP 3 adds templates from **template sources**, which are git repositories. It reads templates from a repository's top level, and lists an application for each `.ampspec` there. Every demo release puts the template at the top of two repositories, so either works as the source:
+AMP 3 adds templates from **template sources**, which are git repositories. It reads templates from a repository's top level, and lists an application for each `.ampspec` there. Every demo release puts `starhaul.ampspec` (with its picture and this guide) at the top of two repositories, so either works as the source. They hold only the AMP 3 template: with the AMP 2 `starhaul.kvp` of the same application beside it, AMP 3 counted the template but didn't offer it.
 
 - **The public template repository** (use this one): `https://github.com/tweaver83/starhaul-amp-template.git`, with no token. It holds only the template, so you can browse it, and it needs nothing to read.
 - **The release repository** (private): `https://TOKEN@github.com/tweaver83/starhaul-server.git`, with your download token in place of `TOKEN`. AMP 3 can't ask for a password while it fetches, so a private source needs the token in its address (AMP 3 masks it).

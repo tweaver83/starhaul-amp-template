@@ -16,7 +16,6 @@
     "ExitFile": "app_exit.lck"
   },
   "Management": {
-    "AdminMethod": "STDIO",
     "HasWriteableConsole": true,
     "HasReadableConsole": true,
     "ApplicationIPBinding": "0.0.0.0",

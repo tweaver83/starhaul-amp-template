@@ -1,9 +1,0 @@
-[
-    {
-        "Protocol": "TCP",
-        "Port": 47800,
-        "Ref": "ServerPort",
-        "Name": "Game Port",
-        "Description": "Players connect here. Starhaul uses TCP only (no UDP), on this one port."
-    }
-]
