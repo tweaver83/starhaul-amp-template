@@ -86,7 +86,8 @@ Type these into the instance's console. `help` lists them.
 | Command | What it does |
 |---|---|
 | `status` | Version, uptime, players online, tick time, memory, last save and next backup |
-| `players` | Who's online: name, empire id, address and account |
+| `players` | Who's online: name, empire id, address and account, how their link kept up, and their orders (how many were refused, and messages dropped) |
+| `netlog NAME` or `netlog NAME 50` | A player's last lines in the network log (20, or the number given, up to 200) |
 | `say MESSAGE` | A line in every online player's log |
 | `save` | Save the world now |
 | `backup` | Save, then make a timestamped copy now |
@@ -103,6 +104,7 @@ On AMP 2, the user list also offers Kick and Ban for players who are online. AMP
 - **When it's saved.** The world is saved every two minutes and whenever the server stops, and the previous save is kept as `world.json.bak`.
 - **Daily copies.** Once a day a timestamped copy goes to `server/backups/`, and the newest 7 are kept (Starhaul → World on the settings page).
 - **AMP's backups.** AMP's own backups of the instance cover all of these as well.
+- **The network log.** `server/logs/net-YYYY-MM-DD.log` (one a day, in UTC) has a line for each player's every order and what became of it, anything the server dropped from their link and why, and once a second while they fly, how their input arrived. It never has addresses. When players say something "does nothing", download that day's file from AMP's file manager and send it to Tim. A full file (16 MB) rolls over to `.1`, `.2` and so on; days older than a week are deleted.
 - **Restoring.** Stop the server, copy the backup over `world.json`, then start.
 
 ## 7. Players and keys
@@ -124,6 +126,7 @@ On AMP 2, the user list also offers Kick and Ban for players who are online. AMP
 - **Players are told to update their game, or that the server is older.** The game and server come from different releases. Update the server (section 4); players update through itch.io.
 - **"Is another server already using that port?"** Another program (or another instance) has the port. Change the port on the instance's Network/Ports page.
 - **Players can't connect.** Check the firewall and router forward for the TCP port, and that players use the public address and that port.
+- **Players' orders do nothing (skills, cruise, autopilot).** Type `netlog NAME` for one of them. No `order #…` lines at all means the orders never reached the server. Lines ending `dropped: …` or `refused: …` say why. Send Tim the day's `server/logs/net-*.log`, and from the player, their game's log: `%APPDATA%\Godot\app_userdata\Starhaul\logs\godot.log`. It has every order the game sent, and the server's answer or "no answer from the server".
 - **The settings page doesn't change the server.** The settings go into `server/server.json`, which the server reads at start, so restart after changing them. If that file was deleted, the next Update writes a fresh one.
 
 ## Checklist for AMP 3
