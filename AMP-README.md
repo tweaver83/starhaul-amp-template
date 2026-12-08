@@ -56,11 +56,11 @@ On AMP 3, the same files can be added only as a template source (above). AMP 2's
 
 ## 3. Ports and firewall
 
-- **One port, TCP only.** Starhaul uses TCP only, no UDP, on one port: 47800 unless AMP assigned another. The instance's **Network/Ports** page shows it.
-- **Firewall.** Allow that TCP port through the box's firewall. AMP can do this for you if its firewall management is on.
+- **One port number, UDP and TCP.** Starhaul uses one port number for both: 47800 unless AMP assigned another. The instance's **Network/Ports** page shows it. Games try UDP first and fall back to TCP within 3 seconds, so a server with only TCP open still works, the way it did before.
+- **Firewall.** Allow that port through the box's firewall for both UDP and TCP. AMP can do this for you if its firewall management is on.
 - **One address.** The template is multi-IP aware: the server listens on the address chosen in AMP (all of them by default), and AMP 3 opens the firewall and shows the connection address for that one. On AMP 3, binding a containerised server to one particular address needs 3.0.4 or later.
 - **Local network access.** AMP 3's setting for a container to reach the local network isn't needed. Players come in through the published port.
-- **Router.** If the box is behind a router, forward the same TCP port to it.
+- **Router.** If the box is behind a router, forward the same port number to it for **both UDP and TCP** (many routers list them separately, or offer "Both"). Without the UDP forward, players fall back to TCP.
 - **A Hyper-V or other virtual machine.** The router's forward has to reach the VM itself, so the VM needs its own address on your network (in Hyper-V, an External virtual switch). Behind Hyper-V's Default Switch, the VM sits behind the host's own NAT, and a router forward to the host doesn't reach it.
 - **Address for players.** Players need your public address and the port, for example `203.0.113.7:47800` or `starhaul.example.net:47800`. AMP shows it as the instance's connection address. Send that to Tim; it goes into the game as the demo server's address.
 - **Checking it from outside.** With the server running, check the port from outside your network, not from the server's own LAN (a router often won't loop back to itself):
@@ -125,7 +125,9 @@ On AMP 2, the user list also offers Kick and Ban for players who are online. AMP
 - **Update says "couldn't read the Starhaul release".** Check Release Repository. For a private repository, check Download Token: tokens expire, so ask Tim for a new one.
 - **Players are told to update their game, or that the server is older.** The game and server come from different releases. Update the server (section 4); players update through itch.io.
 - **"Is another server already using that port?"** Another program (or another instance) has the port. Change the port on the instance's Network/Ports page.
-- **Players can't connect.** Check the firewall and router forward for the TCP port, and that players use the public address and that port.
+- **Players can't connect.** Check the firewall and router forward for the port (UDP and TCP), and that players use the public address and that port.
+- **Players' answers lag when many play at once.** Over UDP each player may take up to `MaxSendKbpsPerPlayer` (1,000 kbps by default) of the server's upload. If your upload is less than that times the number of players, set `MaxSendKbpsPerPlayer` in `server.json` to about your upload divided by the players, for example 400 for 1 Mbps and two players. Their world updates less often, but answers to their orders come at once.
+- **Players are on TCP, not UDP.** `players` shows each player's transport. TCP means the UDP forward or firewall rule for the port is missing.
 - **Players' orders do nothing (skills, cruise, autopilot).** Type `netlog NAME` for one of them. No `order #…` lines at all means the orders never reached the server. Lines ending `dropped: …` or `refused: …` say why. Send Tim the day's `server/logs/net-*.log`, and from the player, their game's log: `%APPDATA%\Godot\app_userdata\Starhaul\logs\godot.log`. It has every order the game sent, and the server's answer or "no answer from the server".
 - **The settings page doesn't change the server.** The settings go into `server/server.json`, which the server reads at start, so restart after changing them. If that file was deleted, the next Update writes a fresh one.
 

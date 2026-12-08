@@ -234,7 +234,7 @@
       "Description": "port.ServerPort.desc",
       "Ref": "ServerPort",
       "Port": 47800,
-      "Protocol": "TCP"
+      "Protocol": "Both"
     }
   ],
   "Settings": [
@@ -550,7 +550,7 @@
       "setting.$ServerPort.name": "Port",
       "setting.$ApplicationIPBinding.name": "Bind Address",
       "port.ServerPort.name": "Game Port",
-      "port.ServerPort.desc": "Players connect here. Starhaul uses TCP only (no UDP), on this one port."
+      "port.ServerPort.desc": "Players connect here: UDP and TCP on this one port number. Games try UDP first and fall back to TCP, so forward and open both."
     }
   }
 }
