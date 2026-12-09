@@ -91,26 +91,50 @@ Type these into the instance's console. `help` lists them.
 | `say MESSAGE` | A line in every online player's log |
 | `save` | Save the world now |
 | `backup` | Save, then make a timestamped copy now |
+| `profiles` | Every player's profile: name, account, characters, training, and the empire it's in (and any profile file that didn't load) |
 | `kick NAME` or `kick ID` | Disconnect a player (they can come back) |
 | `ban NAME` or `ban ID` | Ban an empire, its player's key and (if online) their address; kicks them |
 | `unban NAME` or `unban ID` | Lift a ban (`bans` lists them) |
+| `newgalaxy`, then `newgalaxy CODE` | Replace the galaxy with a new one, keeping every player's characters and skills ([below](#replacing-the-galaxy)). Only on Tim's word |
+| `reclaim OLDEMPIRE to NAME` | Give a player who lost their key their old empire back. They join as NAME (a new empire), you check it's them, and their old empire becomes theirs again |
 | `stop` | Say goodbye to players, save, shut down. AMP's Stop button sends this |
 
 On AMP 2, the user list also offers Kick and Ban for players who are online. AMP 3 has a users list beside the console too, but whether it shows those two is on the checklist; the `kick` and `ban` commands work either way.
 
 ## 6. Saves and backups
 
-- **Where it all lives.** The world is `server/world.json` in the instance, with the ban list (`bans.json`) beside it.
+- **Where it all lives.** The world is `server/world.json` in the instance, with the ban list (`bans.json`) beside it and the players' characters and skills in `server/profiles/` (one file each). The world names each player's profile, so the two always go together.
 - **When it's saved.** The world is saved every two minutes and whenever the server stops, and the previous save is kept as `world.json.bak`.
-- **Daily copies.** Once a day a timestamped copy goes to `server/backups/`, and the newest 7 are kept (Starhaul → World on the settings page).
+- **Daily copies.** Once a day a timestamped copy goes to `server/backups/`, with a zip of the profiles (`profiles-*.zip`) beside it, and the newest 7 of each are kept (Starhaul → World on the settings page).
 - **AMP's backups.** AMP's own backups of the instance cover all of these as well.
 - **The network log.** `server/logs/net-YYYY-MM-DD.log` (one a day, in UTC) has a line for each player's every order and what became of it, anything the server dropped from their link and why, and once a second while they fly, how their input arrived. It never has addresses. When players say something "does nothing", download that day's file from AMP's file manager and send it to Tim. A full file (16 MB) rolls over to `.1`, `.2` and so on; days older than a week are deleted.
-- **Restoring.** Stop the server, copy the backup over `world.json`, then start.
+- **Restoring.** Stop the server, copy the backup over `world.json`, then start. Players keep the characters and skills they have now; to put those back too (a lost or damaged `profiles` folder), unzip the same day's `profiles-*.zip` over `server/profiles/` while the server is stopped. A server whose world names profiles that aren't there refuses to start and says so: nobody is ever given blank characters.
+- **The server id is in `profiles/store.json`, so back that folder up** (it is, in every `profiles-*.zip`).
+  - Players' games log in with a key made for this server's id. The console prints it at every start (`Server id …`). It's kept in `profiles/store.json` (`serverId`), apart from the galaxy, and the world keeps a copy for checking, so a new galaxy (`newgalaxy`) takes the same id and no player's login is lost.
+  - It isn't a secret, and there's no separate key file to look after.
+  - If the id is ever lost from both the profiles and the world, with players logged in for it, the server won't start and the console says so. Set **ServerId** in `server.json` to the id from an old console log or a backup, and start again. Players then get their empires back as before. The same setting says which one is right if the profiles' id and the world's differ.
+  - Never give a server a different id: every player would have to be given their empire back by hand (`reclaim`).
+
+### Replacing the galaxy
+
+**Only when Tim says to, and never as a way to fix something else** (CLAUDE.md, "Legacy players never reset"). The first players' characters and skills are never wiped; the galaxy can be, and `newgalaxy` is how, so nobody loses theirs.
+
+1. Type `newgalaxy`. It changes nothing except to save, and says what it would do. If any player with an account doesn't have their characters and skills safely in their profile file, it says **NOT safe** and names them. Fix that first (see "Restoring a profile" below). Otherwise it prints a six-character code that works for five minutes.
+2. Type `newgalaxy CODE`. It saves, checks again, zips every profile to `server/backups/profiles-pre-wipe-TIME.zip`, keeps the old world as `server/world.retired-TIME.json` (nothing deletes either), sends every player away with "The galaxy is being replaced. Your characters and skills are kept: join again in a minute.", and starts again on a new galaxy. The instance stays Running: the log says "New galaxy. N profiles kept: …" and "Server ready" again.
+3. Each player who joins gets a new home and their own characters and skills back, with the training done meanwhile ("A new galaxy. Your characters are back: …").
+
+Bans on a player's account or address carry over. A ban on an empire alone (no account, no address) can't hold in a new galaxy, because empire numbers start again: the log says so, and `bans` still lists it.
+
+To undo it, stop the server and put `world.retired-TIME.json` back as `world.json` (and remove the new `world.json`); the profiles are kept as they are, and players keep what they trained since.
+
+### Restoring a profile
+
+If `profiles` shows a file that didn't load, or a player is told their characters couldn't be read: stop the server, unzip that one `PROFILE_ID.json` from the newest `server/backups/profiles-*.zip` (or `profiles-pre-wipe-*.zip`) into `server/profiles/`, and start again. Training since that zip is lost for that player and nothing else. A profile's `.bak` beside it is the write before the last one: copy it over the profile if the zip is older.
 
 ## 7. Players and keys
 
-- **The key.** Each player's game makes a secret player key the first time it joins a server. The server ties the player's empire to it, so nobody can take over somebody else's empire by typing their name.
-- **A lost key.** A player who loses the key (a new PC, a wiped AppData folder) starts a new empire. Copying `%APPDATA%\Godot\app_userdata\Starhaul\player.key` to the new PC keeps their empire.
+- **The key.** Each player's game makes a secret player key the first time it joins a server. The key itself never leaves their game: it logs in to your server with a key made for your server alone. The server ties the player's empire to that, so nobody can take over somebody else's empire by typing their name, and no other server can log in as them.
+- **A lost key.** A player who loses the key (a new PC, a wiped AppData folder) starts a new empire. Copying `%APPDATA%\Godot\app_userdata\Starhaul\player.key` to the new PC keeps their empire. If it's gone for good, `reclaim` hands their old empire back (section 5).
 - **Older games.** "Require Player Keys" (on by default) turns away games too old to send a key.
 - **Steam accounts (optional).**
   - Put a Steam Web API key in **Starhaul → Steam → Steam Web API Key**. Make it on your own Steam account at steamcommunity.com/dev/apikey; it asks for a domain name, and any you own will do.
